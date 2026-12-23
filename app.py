@@ -4,9 +4,9 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 
-# ----------------------------------
-# PAGE CONFIGURATION
-# ----------------------------------
+# ==========================================
+# MOVIEIQ ANALYTICS DASHBOARD
+# ==========================================
 
 st.set_page_config(
     page_title="MovieIQ Analytics",
@@ -14,9 +14,9 @@ st.set_page_config(
     layout="wide"
 )
 
-# ----------------------------------
+# ==========================================
 # DATA LOADING
-# ----------------------------------
+# ==========================================
 
 @st.cache_data
 def load_data():
@@ -24,9 +24,9 @@ def load_data():
 
 df = load_data()
 
-# ----------------------------------
+# ==========================================
 # HEADER
-# ----------------------------------
+# ==========================================
 
 st.title("🎬 MovieIQ Analytics")
 st.subheader("Movie Financial Intelligence & Analytics")
@@ -38,9 +38,9 @@ st.markdown(
 
 st.divider()
 
-# ----------------------------------
+# ==========================================
 # SIDEBAR FILTER
-# ----------------------------------
+# ==========================================
 
 st.sidebar.header("Dashboard Filters")
 
@@ -60,9 +60,9 @@ if selected_genre != "All":
 else:
     filtered_df = df.copy()
 
-# ----------------------------------
+# ==========================================
 # EXECUTIVE OVERVIEW
-# ----------------------------------
+# ==========================================
 
 st.header("Executive Overview")
 
@@ -82,13 +82,11 @@ col4.metric("Financial Success Rate", f"{success_rate:.1f}%")
 
 st.divider()
 
-# ----------------------------------
+# ==========================================
 # FINANCIAL PERFORMANCE
-# ----------------------------------
+# ==========================================
 
 st.header("Financial Performance Analysis")
-
-# BUDGET VS REVENUE
 
 st.subheader("Production Budget vs Revenue")
 
@@ -113,12 +111,7 @@ fig_scatter.update_layout(
     height=500
 )
 
-st.plotly_chart(
-    fig_scatter,
-    use_container_width=True
-)
-
-# AVERAGE REVENUE BY GENRE
+st.plotly_chart(fig_scatter, use_container_width=True)
 
 st.subheader("Average Revenue by Genre")
 
@@ -147,24 +140,126 @@ fig_genre.update_layout(
     height=450
 )
 
-st.plotly_chart(
-    fig_genre,
-    use_container_width=True
-)
-
-# ----------------------------------
-# DATASET EXPLORATION
-# ----------------------------------
+st.plotly_chart(fig_genre, use_container_width=True)
 
 st.divider()
+
+# ==========================================
+# FINANCIAL SUCCESS ANALYSIS
+# ==========================================
+
+st.header("Financial Success Analysis")
+
+st.markdown(
+    "Distribution of movies based on whether "
+    "their revenue exceeded their production budget."
+)
+
+success_counts = (
+    filtered_df["financial_success"]
+    .value_counts()
+    .reindex([True, False], fill_value=0)
+    .rename_axis("Financial Status")
+    .reset_index(name="Movie Count")
+)
+
+success_counts["Financial Status"] = (
+    success_counts["Financial Status"]
+    .map({
+        True: "Successful",
+        False: "Unsuccessful"
+    })
+)
+
+fig_success = px.pie(
+    success_counts,
+    names="Financial Status",
+    values="Movie Count",
+    hole=0.55,
+    title="Financial Success Distribution",
+    color="Financial Status",
+    color_discrete_map={
+        "Successful": "#2878B5",
+        "Unsuccessful": "#A9CBE8"
+    }
+)
+
+fig_success.update_traces(
+    textposition="inside",
+    textinfo="percent+label"
+)
+
+fig_success.update_layout(
+    template="plotly_white",
+    height=450
+)
+
+st.plotly_chart(fig_success, use_container_width=True)
+
+# SUCCESS METRICS
+
+success_col1, success_col2 = st.columns(2)
+
+successful_movies = int(
+    (filtered_df["financial_success"] == True).sum()
+)
+
+unsuccessful_movies = int(
+    (filtered_df["financial_success"] == False).sum()
+)
+
+success_col1.metric(
+    "Successful Movies",
+    f"{successful_movies:,}"
+)
+
+success_col2.metric(
+    "Unsuccessful Movies",
+    f"{unsuccessful_movies:,}"
+)
+
+st.caption(
+    "Note: Financial success is defined as revenue exceeding "
+    "production budget. This does not represent net profit."
+)
+
+st.divider()
+
+# ==========================================
+# DATASET EXPLORATION
+# ==========================================
 
 st.header("Dataset Exploration")
 
 st.caption(
-    f"Showing {len(filtered_df):,} movie records"
+    f"Displaying {len(filtered_df):,} records "
+    "based on the selected genre filter."
 )
 
 st.dataframe(
-    filtered_df.head(10),
-    use_container_width=True
+    filtered_df,
+    use_container_width=True,
+    hide_index=True
+)
+
+# DOWNLOAD FILTERED DATA
+
+csv_data = filtered_df.to_csv(index=False).encode("utf-8")
+
+st.download_button(
+    label="Download Filtered Dataset",
+    data=csv_data,
+    file_name="MovieIQ_filtered_dataset.csv",
+    mime="text/csv"
+)
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.divider()
+
+st.caption(
+    "MovieIQ | Movie Financial Intelligence & Analytics | "
+    "Python • Streamlit • Plotly"
 )
