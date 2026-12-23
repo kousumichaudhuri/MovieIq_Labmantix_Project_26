@@ -17,7 +17,8 @@ def load_data():
     return pd.read_csv("movieiq_analytical_dataset.csv")
 
 df = load_data()
-
+st.write("ACTUAL DATASET COLUMNS:")
+st.write(df.columns.tolist())
 # HEADER
 st.title("🎬 MovieIQ Analytics")
 st.subheader("Movie Financial Intelligence & Analytics")
