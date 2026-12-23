@@ -5,7 +5,7 @@ import numpy as np
 import plotly.express as px
 
 # ----------------------------------
-# MOVIEIQ ANALYTICS APPLICATION
+# PAGE CONFIGURATION
 # ----------------------------------
 
 st.set_page_config(
@@ -20,43 +20,72 @@ st.set_page_config(
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv("movieiq_analytical_dataset.csv")
-    return df
+    return pd.read_csv("movieiq_analytical_dataset.csv")
 
 df = load_data()
 
 # ----------------------------------
-# APPLICATION HEADER
+# HEADER
 # ----------------------------------
+
 st.title("🎬 MovieIQ Analytics")
-st.subheader("Turning Movie Data into Business Insights")
+st.subheader("Movie Financial Intelligence & Analytics")
 
-st.markdown("""
-Welcome to MovieIQ — an interactive analytics
-application exploring movie financial performance,
-market trends and predictive insights.
-""")
-
-st.info(
-    "Dashboard initialization successful. "
-    "Analytical modules will be integrated next."
+st.markdown(
+    "An interactive platform exploring movie financial "
+    "performance, market trends and business insights."
 )
 
+st.divider()
+
 # ----------------------------------
-# DATASET VALIDATION
+# SIDEBAR FILTER
 # ----------------------------------
 
-st.write("### Dataset Overview")
+st.sidebar.header("Dashboard Filters")
 
-col1, col2 = st.columns(2)
+if "genre" in df.columns:
+    genres = ["All"] + sorted(df["genre"].dropna().unique().tolist())
+    selected_genre = st.sidebar.selectbox("Select Genre", genres)
 
-with col1:
-    st.metric("Total Movies", f"{df.shape[0]:,}")
+    if selected_genre != "All":
+        filtered_df = df[df["genre"] == selected_genre]
+    else:
+        filtered_df = df.copy()
+else:
+    filtered_df = df.copy()
 
-with col2:
-    st.metric("Total Variables", df.shape[1])
+# ----------------------------------
+# EXECUTIVE OVERVIEW
+# ----------------------------------
 
-st.write("### Dataset Preview")
+st.header("Executive Overview")
 
-st.dataframe(df.head(10), use_container_width=True)
+total_movies = len(filtered_df)
+avg_budget = filtered_df["budget"].mean()
+avg_revenue = filtered_df["revenue"].mean()
+success_rate = (
+    filtered_df["financial_success"].mean() * 100
+)
 
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Movies Analysed", f"{total_movies:,}")
+col2.metric("Average Budget", f"${avg_budget:,.0f}")
+col3.metric("Average Revenue", f"${avg_revenue:,.0f}")
+col4.metric("Financial Success Rate", f"{success_rate:.1f}%")
+
+st.divider()
+
+# ----------------------------------
+# DATASET EXPLORATION
+# ----------------------------------
+
+st.header("Dataset Exploration")
+
+st.caption(f"Showing {len(filtered_df):,} movie records")
+
+st.dataframe(
+    filtered_df.head(10),
+    use_container_width=True
+)
