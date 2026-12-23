@@ -5,14 +5,67 @@ import numpy as np
 import plotly.express as px
 
 # ==========================================
-# MOVIEIQ ANALYTICS DASHBOARD
+# MOVIEIQ - FINANCIAL INTELLIGENCE DASHBOARD
 # ==========================================
 
 st.set_page_config(
-    page_title="MovieIQ Analytics",
+    page_title="MovieIQ | Financial Intelligence",
     page_icon="🎬",
     layout="wide"
 )
+
+# ==========================================
+# CUSTOM STYLING
+# ==========================================
+
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(180deg, #F4F8FD 0%, #FFFFFF 45%);
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+h1 {
+    color: #163A63;
+    font-weight: 800;
+}
+
+h2, h3 {
+    color: #245B91;
+}
+
+div[data-testid="stMetric"] {
+    background: linear-gradient(135deg, #FFFFFF, #EAF3FC);
+    border: 1px solid #D5E5F5;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(30, 80, 130, 0.06);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #476581;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #163A63;
+    font-weight: 700;
+}
+
+section[data-testid="stSidebar"] {
+    background-color: #EDF4FB;
+}
+
+div[data-testid="stDataFrame"] {
+    border: 1px solid #D5E5F5;
+    border-radius: 10px;
+}
+
+</style>
+""", unsafe_allow_html=True)
 
 # ==========================================
 # DATA LOADING
@@ -28,28 +81,35 @@ df = load_data()
 # HEADER
 # ==========================================
 
-st.title("🎬 MovieIQ Analytics")
+st.title("🎬 MovieIQ")
 st.subheader("Movie Financial Intelligence & Analytics")
 
-st.markdown(
-    "An interactive platform exploring movie financial "
-    "performance, market trends and business insights."
-)
+st.markdown("""
+**Turning Movie Data into Business Insights**
+
+An interactive financial analytics platform exploring
+movie investment, revenue performance and financial success.
+""")
 
 st.divider()
 
 # ==========================================
-# SIDEBAR FILTER
+# SIDEBAR
 # ==========================================
 
-st.sidebar.header("Dashboard Filters")
+st.sidebar.title("MOVIEIQ")
+st.sidebar.caption("Financial Intelligence Dashboard")
+
+st.sidebar.divider()
+
+st.sidebar.subheader("Dashboard Filters")
 
 genres = ["All"] + sorted(
     df["genre_clean"].dropna().unique().tolist()
 )
 
 selected_genre = st.sidebar.selectbox(
-    "Select Genre",
+    "Select Movie Genre",
     genres
 )
 
@@ -60,15 +120,22 @@ if selected_genre != "All":
 else:
     filtered_df = df.copy()
 
+st.sidebar.divider()
+
+st.sidebar.caption(
+    "Data Source: MovieIQ Analytical Dataset"
+)
+
 # ==========================================
 # EXECUTIVE OVERVIEW
 # ==========================================
 
-st.header("Executive Overview")
+st.header("01 | Executive Overview")
 
 total_movies = len(filtered_df)
 avg_budget = filtered_df["budget"].mean()
 avg_revenue = filtered_df["revenue"].mean()
+
 success_rate = (
     filtered_df["financial_success"].mean() * 100
 )
@@ -76,9 +143,13 @@ success_rate = (
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric("Movies Analysed", f"{total_movies:,}")
-col2.metric("Average Budget", f"${avg_budget:,.0f}")
+col2.metric("Average Production Budget", f"${avg_budget:,.0f}")
 col3.metric("Average Revenue", f"${avg_revenue:,.0f}")
 col4.metric("Financial Success Rate", f"{success_rate:.1f}%")
+
+st.caption(
+    "KPIs dynamically update according to the selected genre."
+)
 
 st.divider()
 
@@ -86,7 +157,7 @@ st.divider()
 # FINANCIAL PERFORMANCE
 # ==========================================
 
-st.header("Financial Performance Analysis")
+st.header("02 | Financial Performance Analysis")
 
 st.subheader("Production Budget vs Revenue")
 
@@ -96,19 +167,24 @@ fig_scatter = px.scatter(
     y="revenue",
     color="financial_success",
     hover_data=["title", "genre_clean"],
-    title="Production Budget vs Movie Revenue",
     labels={
         "budget": "Production Budget ($)",
         "revenue": "Revenue ($)",
         "financial_success": "Financial Success",
         "genre_clean": "Genre"
     },
-    color_discrete_sequence=["#E07A5F", "#2A9D8F"]
+    color_discrete_map={
+        True: "#2878B5",
+        False: "#A9CBE8"
+    },
+    title="Relationship Between Production Investment and Revenue"
 )
 
 fig_scatter.update_layout(
     template="plotly_white",
-    height=500
+    height=480,
+    plot_bgcolor="#FFFFFF",
+    paper_bgcolor="#FFFFFF"
 )
 
 st.plotly_chart(fig_scatter, use_container_width=True)
@@ -126,18 +202,25 @@ fig_genre = px.bar(
     genre_revenue,
     x="genre_clean",
     y="revenue",
-    title="Average Movie Revenue Across Genres",
+    color="revenue",
+    color_continuous_scale=[
+        "#DCEAF7",
+        "#8AB8E0",
+        "#2878B5",
+        "#163A63"
+    ],
+    title="Average Revenue Across Movie Genres",
     labels={
         "genre_clean": "Movie Genre",
         "revenue": "Average Revenue ($)"
-    },
-    color="revenue",
-    color_continuous_scale="Blues"
+    }
 )
 
 fig_genre.update_layout(
     template="plotly_white",
-    height=450
+    height=430,
+    plot_bgcolor="#FFFFFF",
+    paper_bgcolor="#FFFFFF"
 )
 
 st.plotly_chart(fig_genre, use_container_width=True)
@@ -148,11 +231,11 @@ st.divider()
 # FINANCIAL SUCCESS ANALYSIS
 # ==========================================
 
-st.header("Financial Success Analysis")
+st.header("03 | Financial Success Analysis")
 
 st.markdown(
-    "Distribution of movies based on whether "
-    "their revenue exceeded their production budget."
+    "Examining the distribution of movies whose revenue "
+    "exceeded their production budget."
 )
 
 success_counts = (
@@ -164,8 +247,7 @@ success_counts = (
 )
 
 success_counts["Financial Status"] = (
-    success_counts["Financial Status"]
-    .map({
+    success_counts["Financial Status"].map({
         True: "Successful",
         False: "Unsuccessful"
     })
@@ -175,13 +257,13 @@ fig_success = px.pie(
     success_counts,
     names="Financial Status",
     values="Movie Count",
-    hole=0.55,
-    title="Financial Success Distribution",
+    hole=0.58,
     color="Financial Status",
     color_discrete_map={
         "Successful": "#2878B5",
-        "Unsuccessful": "#A9CBE8"
-    }
+        "Unsuccessful": "#C5DDF2"
+    },
+    title="Financial Success Distribution"
 )
 
 fig_success.update_traces(
@@ -191,36 +273,80 @@ fig_success.update_traces(
 
 fig_success.update_layout(
     template="plotly_white",
-    height=450
+    height=420
 )
 
 st.plotly_chart(fig_success, use_container_width=True)
 
-# SUCCESS METRICS
+col1, col2 = st.columns(2)
 
-success_col1, success_col2 = st.columns(2)
-
-successful_movies = int(
-    (filtered_df["financial_success"] == True).sum()
-)
-
-unsuccessful_movies = int(
-    (filtered_df["financial_success"] == False).sum()
-)
-
-success_col1.metric(
+col1.metric(
     "Successful Movies",
-    f"{successful_movies:,}"
+    f"{(filtered_df['financial_success'] == True).sum():,}"
 )
 
-success_col2.metric(
+col2.metric(
     "Unsuccessful Movies",
-    f"{unsuccessful_movies:,}"
+    f"{(filtered_df['financial_success'] == False).sum():,}"
 )
+
+st.info(
+    "Financial success is defined as revenue exceeding "
+    "production budget. It does not represent actual net profit."
+)
+
+st.divider()
+
+# ==========================================
+# ANALYTICAL FINDINGS
+# ==========================================
+
+st.header("04 | Key Analytical Findings")
+
+st.markdown(
+    "The following findings are from the completed "
+    "full-dataset analytical study."
+)
+
+insight1, insight2 = st.columns(2)
+
+with insight1:
+    st.markdown("### Investment & Revenue")
+    st.metric("Budget-Revenue Correlation", "0.7598")
+    st.write(
+        "Production budget demonstrates a strong positive "
+        "relationship with movie revenue."
+    )
+
+with insight2:
+    st.markdown("### Predictive Relationship")
+    st.metric("Regression R-squared", "0.5774")
+    st.write(
+        "The regression model explains approximately "
+        "57.74% of the observed revenue variation."
+    )
+
+insight3, insight4 = st.columns(2)
+
+with insight3:
+    st.markdown("### Audience Popularity")
+    st.metric("Popularity-Revenue Correlation", "0.0141")
+    st.write(
+        "Popularity has an almost negligible linear "
+        "relationship with revenue in this dataset."
+    )
+
+with insight4:
+    st.markdown("### Audience Ratings")
+    st.metric("Rating-Revenue Correlation", "-0.0052")
+    st.write(
+        "Audience ratings show almost no linear "
+        "relationship with revenue."
+    )
 
 st.caption(
-    "Note: Financial success is defined as revenue exceeding "
-    "production budget. This does not represent net profit."
+    "These analytical findings describe the complete dataset "
+    "and remain unchanged when genre filters are applied."
 )
 
 st.divider()
@@ -229,11 +355,11 @@ st.divider()
 # DATASET EXPLORATION
 # ==========================================
 
-st.header("Dataset Exploration")
+st.header("05 | Dataset Exploration")
 
-st.caption(
-    f"Displaying {len(filtered_df):,} records "
-    "based on the selected genre filter."
+st.write(
+    f"Records available under current filter: "
+    f"**{len(filtered_df):,}**"
 )
 
 st.dataframe(
@@ -242,12 +368,12 @@ st.dataframe(
     hide_index=True
 )
 
-# DOWNLOAD FILTERED DATA
-
-csv_data = filtered_df.to_csv(index=False).encode("utf-8")
+csv_data = filtered_df.to_csv(
+    index=False
+).encode("utf-8")
 
 st.download_button(
-    label="Download Filtered Dataset",
+    "⬇ Download Filtered Dataset",
     data=csv_data,
     file_name="MovieIQ_filtered_dataset.csv",
     mime="text/csv"
@@ -259,7 +385,15 @@ st.download_button(
 
 st.divider()
 
-st.caption(
-    "MovieIQ | Movie Financial Intelligence & Analytics | "
-    "Python • Streamlit • Plotly"
+st.markdown(
+    """
+    <div style='text-align:center; color:#52708E;'>
+        <b>MOVIEIQ</b> | Movie Financial Intelligence & Analytics
+        <br>
+        Python • Pandas • Plotly • Streamlit • Scikit-learn
+        <br>
+        <small>Interactive Business Intelligence Project</small>
+    </div>
+    """,
+    unsafe_allow_html=True
 )
