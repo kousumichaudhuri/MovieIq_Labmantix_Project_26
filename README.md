@@ -10,6 +10,10 @@ https://lbmtxp01kcmiq.streamlit.app/
 
 https://github.com/kousumichaudhuri/MovieIq_Labmantix_Project_26 
 
+## 💻 Video Presentation
+https://www.loom.com/share/742c373b1e2d4183b1fbe7605db7036b
+https://www.loom.com/share/4f91113e761d407f8ef9070dd695bdc1
+
 ## Project Overview
 
 MovieIQ explores movie financial performance, production budgets, revenue relationships, financial success patterns and predictive analytics.
