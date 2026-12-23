@@ -14,6 +14,20 @@ st.set_page_config(
     layout="wide"
 )
 
+# ----------------------------------
+# DATA LOADING
+# ----------------------------------
+
+@st.cache_data
+def load_data():
+    df = pd.read_csv("movieiq_analytical_dataset.csv")
+    return df
+
+df = load_data()
+
+# ----------------------------------
+# APPLICATION HEADER
+# ----------------------------------
 st.title("🎬 MovieIQ Analytics")
 st.subheader("Turning Movie Data into Business Insights")
 
@@ -27,3 +41,22 @@ st.info(
     "Dashboard initialization successful. "
     "Analytical modules will be integrated next."
 )
+
+# ----------------------------------
+# DATASET VALIDATION
+# ----------------------------------
+
+st.write("### Dataset Overview")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.metric("Total Movies", f"{df.shape[0]:,}")
+
+with col2:
+    st.metric("Total Variables", df.shape[1])
+
+st.write("### Dataset Preview")
+
+st.dataframe(df.head(10), use_container_width=True)
+
